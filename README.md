@@ -58,6 +58,12 @@ Examples:
 ./scripts/build-goose-desktop-rpm.sh --keep-artifacts
 ```
 
+### Build time and local AI agents
+
+This is a long-running Rust + Electron build. On Apple Silicon with a 6-CPU/20-GiB Podman VM, a cached-image build with a fresh source clone has been observed at about **18 minutes**. Allow **30–60+ minutes** for cold builds and configure agent/tool timeouts for at least **90 minutes**.
+
+A session timeout does not necessarily mean the build failed. Local LLMs and short-lived agent harnesses should run the build detached, retain logs, and check the existing PID/container before retrying. See [AGENT-BUILD-GUIDE.md](AGENT-BUILD-GUIDE.md) for commands, monitoring, and safe recovery.
+
 ## What the script does
 
 1. Clones/updates Goose into `source/goose`

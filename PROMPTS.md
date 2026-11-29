@@ -53,6 +53,9 @@ Create scripts/build-goose-desktop-rpm.sh with these behaviors:
 16) Enforce upstream Cargo.lock and pnpm-lock.yaml; install Node dependencies with --frozen-lockfile.
 17) Generate SHA256SUMS and BUILD-PROVENANCE.txt for release artifacts.
 18) Document security controls and trust boundaries in SECURITY.md without claiming formal certification.
+19) Treat builds as long-running: allow a 90–120 minute timeout or use detached execution with persistent logs.
+20) After a session/tool timeout, inspect the PID, Podman containers, logs, and dist artifacts before starting another build.
+21) Keep AGENT-BUILD-GUIDE.md synchronized with the actual workflow and observed build duration.
 ```
 
 ---
