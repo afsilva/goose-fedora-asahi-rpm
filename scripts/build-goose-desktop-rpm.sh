@@ -15,6 +15,26 @@ DIST_DIR="${PROJECT_ROOT}/dist"
 NO_PULL=false
 KEEP_ARTIFACTS=false
 BUILD_JOBS=1
+WORKTREE_DIR=""
+RPM_LIST_FILE=""
+
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM
+
+  if [[ -n "${RPM_LIST_FILE}" ]]; then
+    rm -f "${RPM_LIST_FILE}"
+  fi
+
+  if [[ -n "${WORKTREE_DIR}" && "${WORKTREE_DIR}" == "${SOURCE_ROOT}/goose-build-worktree" && -d "${WORKTREE_DIR}" && -d "${GOOSE_DIR}/.git" ]]; then
+    git -C "${GOOSE_DIR}" worktree remove --force "${WORKTREE_DIR}" >/dev/null 2>&1 || rm -rf "${WORKTREE_DIR}"
+    git -C "${GOOSE_DIR}" worktree prune >/dev/null 2>&1 || true
+  fi
+
+  exit "${status}"
+}
+
+trap cleanup EXIT INT TERM
 
 usage() {
   cat <<EOF
@@ -364,8 +384,6 @@ find "${WORKTREE_DIR}/ui/desktop/out/make" -type f -name '*.rpm' | sort > "${RPM
 
 if [[ ! -s "${RPM_LIST_FILE}" ]]; then
   echo "No RPM artifacts found under ${WORKTREE_DIR}/ui/desktop/out/make"
-  rm -f "${RPM_LIST_FILE}"
-  git -C "${GOOSE_DIR}" worktree remove --force "${WORKTREE_DIR}" || true
   exit 1
 fi
 
@@ -375,6 +393,7 @@ while IFS= read -r rpm; do
 done < "${RPM_LIST_FILE}"
 
 rm -f "${RPM_LIST_FILE}"
+RPM_LIST_FILE=""
 
 log "Generating checksums and build provenance"
 CHECKSUM_FILE="${DIST_DIR}/SHA256SUMS"
@@ -394,7 +413,9 @@ Build timestamp (UTC): $(date -u "+%Y-%m-%dT%H:%M:%SZ")
 EOF
 
 log "Cleaning temporary build worktree"
-git -C "${GOOSE_DIR}" worktree remove --force "${WORKTREE_DIR}" >/dev/null || true
+git -C "${GOOSE_DIR}" worktree remove --force "${WORKTREE_DIR}" >/dev/null
+WORKTREE_DIR=""
+git -C "${GOOSE_DIR}" worktree prune >/dev/null
 
 log "Done"
 echo "Asahi-ready aarch64 RPM(s):"

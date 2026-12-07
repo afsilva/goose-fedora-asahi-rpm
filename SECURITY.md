@@ -17,7 +17,7 @@ Only the newest GitHub release is actively maintained. Report vulnerabilities pr
 - **A07:2025 Authentication Failures:** GitHub release publication uses GitHub CLI authentication and least-necessary repository access; credentials are not stored by this repository.
 - **A08:2025 Software or Data Integrity Failures:** provenance records the exact upstream Git commit, Fedora builder version, architecture, RPM iteration, and UTC timestamp. Release checksums permit artifact integrity verification, and build-time version consistency is enforced.
 - **A09:2025 Security Logging and Alerting Failures:** persistent build logs record tool versions and failures; release validation records checksum, RPM metadata, dependency resolution, and `rpmlint` results. Known exceptions remain documented.
-- **A10:2025 Mishandling of Exceptional Conditions:** scripts use `set -euo pipefail`, validate required tools and architecture, fail closed on dirty source/version mismatch/insufficient VM memory, and document safe recovery after timeout, OOM, or interrupted sessions.
+- **A10:2025 Mishandling of Exceptional Conditions:** scripts use `set -euo pipefail`, validate required tools and architecture, fail closed on dirty source/version mismatch/insufficient VM memory, and document safe recovery after timeout, OOM, or interrupted sessions. An `EXIT` trap removes temporary worktree/list state on success or failure; opt-in cleanup refuses to run against an active recorded build and never removes source or VMs.
 
 ## Reproducibility and trust boundaries
 

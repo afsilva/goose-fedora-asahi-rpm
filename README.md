@@ -141,6 +141,25 @@ This last error is tied to Chromium/Electron sandbox binary behavior and resolvi
 5. Run `rpmlint` using the command above.
 6. Upload the RPM, `SHA256SUMS`, and `BUILD-PROVENANCE.txt` to the GitHub Release tag.
 
+## Cleanup
+
+The build script uses an `EXIT` trap to remove its temporary RPM-list file and isolated Git worktree after success, failure, interruption, or most termination signals. Build containers use `podman run --rm` and are removed when they exit.
+
+Caches, the upstream source checkout, release artifacts, builder image, and Podman VM are retained by default for performance and forensic troubleshooting. To clean stale runtime state safely:
+
+```bash
+./scripts/cleanup-build-environment.sh
+```
+
+Optional cleanup is explicit:
+
+```bash
+./scripts/cleanup-build-environment.sh --old-artifacts
+./scripts/cleanup-build-environment.sh --image --build-cache
+```
+
+The cleanup script refuses to run while its recorded build PID is active and never removes `source/goose` or Podman machines.
+
 ## If build gets killed (OOM)
 
 If you see `Killed` during `cargo build`, increase Podman VM resources:
