@@ -14,7 +14,7 @@ It is intentionally separate from Goose source code.
 
 Produce Fedora Asahi-compatible (`aarch64`) Goose Desktop RPMs using Podman on macOS.
 
-Builder base image: official `fedora:45` container.
+Builder base image: official Fedora 45 aarch64 image pinned by digest. pnpm is version-pinned and its registry tarball SHA-512 is verified during image construction.
 
 ## Prerequisites (macOS)
 

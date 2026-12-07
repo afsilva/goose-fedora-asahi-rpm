@@ -1,4 +1,4 @@
-FROM fedora:45
+FROM docker.io/library/fedora:45@sha256:1f8c03c8f5e54a976e653197ebc6e675b4b990be5bcfb4b05cfc776808b5e7b3
 
 # Build args for uid/gid mapping when bind-mounting from macOS
 ARG USER_ID=1000
@@ -21,8 +21,14 @@ RUN dnf -y update && dnf -y install \
     fakeroot dpkg dpkg-dev \
     && dnf clean all
 
-# Install pnpm explicitly (corepack is not always available in Fedora nodejs packages)
-RUN npm install -g pnpm@10.30.0
+# Install pnpm explicitly and verify the registry artifact before installation.
+ARG PNPM_VERSION=10.30.0
+ARG PNPM_SHA512="2b5753de015d480eeb88f5b5b61e0051f05b4301808a82ec8b840c9d2adf7748eb352c83f5c1593ca703ff1017295bc3fdd3119abb9686efc96b9fcb18200937"
+RUN npm pack "pnpm@${PNPM_VERSION}" --silent > /tmp/pnpm-tarball-name && \
+    PNPM_TARBALL="$(cat /tmp/pnpm-tarball-name)" && \
+    printf '%s  %s\n' "${PNPM_SHA512}" "${PNPM_TARBALL}" | sha512sum --check --strict && \
+    npm install -g "./${PNPM_TARBALL}" && \
+    rm -f "${PNPM_TARBALL}" /tmp/pnpm-tarball-name
 
 # non-root user to avoid root-owned artifacts on mounted workspace
 RUN groupadd -g ${GROUP_ID} ${USERNAME} || true && \

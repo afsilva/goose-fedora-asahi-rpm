@@ -65,11 +65,11 @@ Create scripts/build-goose-desktop-rpm.sh with these behaviors:
 Use this to recreate the container reliably.
 
 ```text
-Create container/Containerfile based on official Fedora image (fedora:45).
+Create container/Containerfile from the official Fedora 45 aarch64 image pinned by digest. Verify that the digest belongs to the official image and arm64 platform before updating it.
 Install all dependencies needed to build Goose desktop RPM on aarch64, including:
 - Core build tools: make, gcc, g++, pkgconfig, python3, cmake, ninja
 - Rust toolchain: rust, cargo
-- Node toolchain: nodejs, npm, pnpm 10.30.0
+- Node toolchain: nodejs, npm, pnpm 10.30.0; verify the pnpm registry tarball SHA-512 before installation
 - RPM tools: rpm-build, rpmdevtools, rpmlint, fakeroot, dpkg, dpkg-dev
 - Clang stack for bindgen/llama builds: clang, clang-devel, llvm, llvm-devel
 - Linux desktop/electron deps: gtk/dbus/x11/libsecret/nss/alsa/etc dev packages

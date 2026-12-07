@@ -118,7 +118,9 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   else
     MACHINE_NAME=""
     while IFS= read -r candidate; do
-      if [[ "$(podman machine inspect "${candidate}" --format '{{.State}}' 2>/dev/null || true)" == "running" ]]; then
+      CANDIDATE_STATE="$(podman machine inspect "${candidate}" --format '{{.State}}' 2>/dev/null || true)"
+      CANDIDATE_MEMORY="$(podman machine inspect "${candidate}" --format '{{.Resources.Memory}}' 2>/dev/null || true)"
+      if [[ "${CANDIDATE_STATE}" == "running" && "${CANDIDATE_MEMORY}" =~ ^[0-9]+$ ]] && (( CANDIDATE_MEMORY >= 20480 )); then
         MACHINE_NAME="${candidate}"
         break
       fi
@@ -136,6 +138,13 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   MACHINE_STATE="$(podman machine inspect "${MACHINE_NAME}" --format '{{.State}}' 2>/dev/null || true)"
   if [[ "${MACHINE_STATE}" != "running" ]]; then
     podman machine start "${MACHINE_NAME}"
+  fi
+
+  MACHINE_MEMORY="$(podman machine inspect "${MACHINE_NAME}" --format '{{.Resources.Memory}}' 2>/dev/null || true)"
+  if ! [[ "${MACHINE_MEMORY}" =~ ^[0-9]+$ ]] || (( MACHINE_MEMORY < 20480 )); then
+    echo "Podman machine ${MACHINE_NAME} must have at least 20480 MiB RAM; detected ${MACHINE_MEMORY:-unknown}."
+    echo "Stop it and run: podman machine set --memory 20480 ${MACHINE_NAME}"
+    exit 1
   fi
 fi
 
